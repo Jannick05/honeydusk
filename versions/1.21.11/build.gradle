@@ -1,0 +1,28 @@
+// compiles the sources build.sh has adapted and names the game's parts as the released 1.21.11 does
+plugins { id 'fabric-loom' version '1.14.10' }
+
+def work = file("../../build/work-1.21.11")
+version = "${new groovy.json.JsonSlurper().parse(file("$work/classes/fabric.mod.json")).version}+mc1.21.11"
+layout.buildDirectory = file('../../build/gradle-1.21.11')
+base { archivesName = 'honeydusk' }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.0'
+}
+
+sourceSets.main {
+    java.srcDirs = ["$work/src"]
+    resources.srcDirs = ["$work/classes"]
+}
+
+loom.mixin.useLegacyMixinAp = false
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-proc:none']
+}
+
+remapJar.destinationDirectory = file('../../build')

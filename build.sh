@@ -8,6 +8,8 @@
 # files that take the place of the main ones, `base` names another version folder to apply first, and `fabric-range`
 # and `neoforge-range` hold the game versions the build runs on. A version without `fabric-range` is built for
 # NeoForge alone, and `java-release` names the Java release of a version that does not run on Java 25.
+# A version with a `build.gradle` of its own is compiled by Gradle, which fetches the game by itself: 1.21.11 needs
+# only `GAME_VERSION=1.21.11 ./build.sh` and a JDK 21, and is built for Fabric alone.
 # The part that runs shader packs is built for the games listed in src/packs/games, PACKS=0 leaves it out.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -43,17 +45,27 @@ if [ -n "$game" ]; then
     if [ -f "$adapt/java-release" ]; then
         release=$(cat "$adapt/java-release")
         sed -i "s/JAVA_25/JAVA_$release/" "$work/classes/honeydusk.mixins.json"
+        sed -i "s/\"java\": \">=25\"/\"java\": \">=$release\"/" "$work/classes/fabric.mod.json"
     fi
-    sed -i "s/^versionRange = .*/versionRange = \"$(cat "$adapt/neoforge-range")\"/" "$work/classes/META-INF/neoforge.mods.toml"
+    if [ -f "$adapt/neoforge-range" ]; then
+        sed -i "s/^versionRange = .*/versionRange = \"$(cat "$adapt/neoforge-range")\"/" "$work/classes/META-INF/neoforge.mods.toml"
+    else
+        rm "$work/classes/META-INF/neoforge.mods.toml"
+    fi
 fi
-classpath="$MINECRAFT_JAR:$(find "$MINECRAFT_LIBRARIES" "$FABRIC_LIBRARIES" "$NEOFORGE_LIBRARIES" -name '*.jar' | tr '\n' ':')"
-"$JAVA_HOME/bin/javac" --release "$release" -proc:none -Xlint:-options -d "$work/classes" -cp "$classpath" $(find "$work/src" -name '*.java')
 # The mixin list keeps the mixins this build has.
 sed -i 's/\r$//' "$work/classes/honeydusk.mixins.json"
 for mixin in $(grep -o '^ *"[A-Z][A-Za-z]*",\?$' "$work/classes/honeydusk.mixins.json" | tr -d '", '); do
-    [ -f "$work/classes/honeydusk/mixin/$mixin.class" ] || sed -i "/\"$mixin\"/d" "$work/classes/honeydusk.mixins.json"
+    [ -f "$work/src/honeydusk/mixin/$mixin.java" ] || sed -i "/\"$mixin\"/d" "$work/classes/honeydusk.mixins.json"
 done
 sed -i -z 's/,\(\s*\]\)/\1/' "$work/classes/honeydusk.mixins.json"
+if [ -f "$adapt/build.gradle" ]; then
+    sh "$adapt/gradlew" -p "$adapt" --project-cache-dir "$PWD/build/gradle-cache" build
+    echo "BUILT $jar"
+    exit
+fi
+classpath="$MINECRAFT_JAR:$(find "$MINECRAFT_LIBRARIES" "$FABRIC_LIBRARIES" "$NEOFORGE_LIBRARIES" -name '*.jar' | tr '\n' ':')"
+"$JAVA_HOME/bin/javac" --release "$release" -proc:none -Xlint:-options -d "$work/classes" -cp "$classpath" $(find "$work/src" -name '*.java')
 if [ "${PACKS:-1}" = 1 ] && grep -qx "${game:-main}" src/packs/games 2>/dev/null; then
     . tools/packs/build.sh
 fi

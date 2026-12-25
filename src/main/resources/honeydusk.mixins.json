@@ -15,6 +15,7 @@
     "BiomeMixin",
     "BakedQuadWriteMixin",
     "BlocksBesideFabricMixin",
+    "FacesBesideFabricMixin",
     "BufferBuilderMixin",
     "LightSpotsLitMixin",
     "LightSpotsMixin",
@@ -210,6 +211,8 @@
     "EntitySplashMixin",
     "RainDropsMixin",
     "WeatherMixin",
+    "FrameStateMixin",
+    "PhotoFieldMixin",
     "WorldEffectsMixin",
     "ZoomFieldMixin",
     "ZoomMouseMixin"

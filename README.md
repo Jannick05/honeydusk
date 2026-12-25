@@ -1,3 +1,6 @@
+> **Fork:** this is an unofficial port of [exocutor/honeydusk](https://github.com/exocutor/honeydusk) to Minecraft 1.21.11 on Fabric.
+> The changes are in [`versions/1.21.11`](versions/1.21.11). Report trouble with the 1.21.11 jar here, not to the original author.
+
 <p align="center"><img src="docs/art/banner.png" width="1000" alt="Honeydusk. A faster renderer. A sweeter world."></p>
 
 <p align="center">
@@ -119,10 +122,10 @@ your graphics card.
 2. Put it into the `mods` folder. The same file works on Fabric and on NeoForge.
 3. Open Options → Video Settings. That is Honeydusk's menu now.
 
-| | 26.1.2 | 26.2 | 26.3 | 26.4, 26.4.1 |
-|---|---|---|---|---|
-| Renderer and effects | ✓ | ✓ | ✓ | ✓ |
-| Shader packs | | | ✓ | ✓ |
+| | 1.21.11 (this fork, Fabric only) | 26.1.2 | 26.2 | 26.3 | 26.4, 26.4.1 |
+|---|---|---|---|---|---|
+| Renderer and effects | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Shader packs | | | | ✓ | ✓ |
 
 The main version is 26.4, the others are backports. If something is broken, open an
 [issue](https://github.com/exocutor/honeydusk/issues).
@@ -136,6 +139,12 @@ With Sodium installed, Sodium draws the land and the mobs, and Honeydusk keeps t
 ```sh
 JAVA_HOME=... MINECRAFT_JAR=... MINECRAFT_LIBRARIES=... FABRIC_LIBRARIES=... NEOFORGE_LIBRARIES=... ./build.sh
 GAME_VERSION=26.2 ... ./build.sh
+```
+
+For 1.21.11 a JDK 21 is enough, Gradle fetches the rest:
+
+```sh
+GAME_VERSION=1.21.11 ./build.sh
 ```
 
 The sources are written for 26.4.1, and the folders in `versions/` adapt them to the other versions. The head of `build.sh` has the details.
